@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>영업 실적 관리 시스템</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0c10;
+  --bg2:#12151c;
+  --bg3:#1a1e28;
+  --bg4:#222736;
+  --border:rgba(255,255,255,0.06);
+  --border2:rgba(255,255,255,0.11);
+  --border3:rgba(255,255,255,0.18);
+  --text:#dde2f0;
+  --text2:#8892aa;
+  --text3:#444e66;
+  --accent:#3b82f6;
+  --accent-dim:rgba(59,130,246,0.12);
+  --green:#22c55e;
+  --green-dim:rgba(34,197,94,0.12);
+  --green-border:rgba(34,197,94,0.3);
+  --blue:#3b82f6;
+  --blue-dim:rgba(59,130,246,0.12);
+  --blue-border:rgba(59,130,246,0.3);
+  --yellow:#eab308;
+  --yellow-dim:rgba(234,179,8,0.1);
+  --yellow-border:rgba(234,179,8,0.28);
+  --gold:#f59e0b;
+  --red:#ef4444;
+  --r:10px;
+  --r-sm:7px;
+}
+html{font-size:14px}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+.screen{display:none;min-height:100vh}
+.screen.on{display:flex}
+
+/* ── LOGIN ── */
+#scr-login{align-items:center;justify-content:center;position:relative;overflow:hidden}
+.login-bg{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 50%,rgba(59,130,246,.07) 0%,transparent 70%),
+    radial-gradient(ellipse 40% 60% at 80% 30%,rgba(34,197,94,.05) 0%,transparent 70%);
+}
+.login-grid{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.login-box{
+  position:relative;z-index:1;width:420px;max-width:92vw;
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:16px;padding:40px 36px 36px;
+  animation:fadeUp .4s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.login-brand{text-align:center;margin-bottom:32px}
+.login-brand-icon{font-size:32px;margin-bottom:8px}
+.login-brand-title{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;color:var(--text);line-height:1}
+.login-brand-sub{font-size:11px;color:var(--text3);margin-top:4px;letter-spacing:1px;font-family:'IBM Plex Mono',monospace}
+.role-tabs{display:flex;gap:6px;margin-bottom:24px;background:var(--bg3);border-radius:var(--r-sm);padding:4px}
+.role-tab{
+  flex:1;padding:8px;border-radius:6px;border:none;
+  background:transparent;color:var(--text2);font-size:13px;
+  font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all .15s;
+}
+.role-tab.active{background:var(--bg4);color:var(--text);font-weight:600}
+.form-group{margin-bottom:14px}
+.form-label{font-size:11px;color:var(--text3);margin-bottom:5px;display:block;letter-spacing:.5px}
+.form-input{
+  width:100%;padding:10px 12px;background:var(--bg3);
+  border:1px solid var(--border2);border-radius:var(--r-sm);
+  color:var(--text);font-size:14px;font-family:'Noto Sans KR',sans-serif;
+  outline:none;transition:border-color .15s;
+}
+.form-input:focus{border-color:var(--accent)}
+.form-input::placeholder{color:var(--text3)}
+select.form-input option{background:var(--bg3)}
+.btn-login{
+  width:100%;padding:11px;margin-top:6px;background:var(--accent);
+  border:none;border-radius:var(--r-sm);color:#fff;font-size:14px;font-weight:600;
+  font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all .15s;
+}
+.btn-login:hover{background:#2563eb}
+.login-hint{font-size:11px;color:var(--text3);text-align:center;margin-top:10px;font-family:'IBM Plex Mono',monospace}
+.login-err{font-size:12px;color:var(--red);margin-top:8px;text-align:center;min-height:18px}
+
+/* ── EMPLOYEE SCREEN ── */
+#scr-emp{flex-direction:column}
+.topbar{
+  display:flex;align-items:center;gap:14px;padding:14px 28px;
+  background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.topbar-logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px}
+.topbar-sep{width:1px;height:20px;background:var(--border2)}
+.topbar-user{font-size:13px;color:var(--text2)}
+.gchip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.gc-green{background:var(--green-dim);color:var(--green);border:1px solid var(--green-border)}
+.gc-blue{background:var(--blue-dim);color:var(--blue);border:1px solid var(--blue-border)}
+.gc-yellow{background:var(--yellow-dim);color:var(--yellow);border:1px solid var(--yellow-border)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.btn-out{padding:5px 12px;border:1px solid var(--border2);border-radius:var(--r-sm);background:transparent;color:var(--text2);font-size:12px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all .15s}
+.btn-out:hover{background:var(--bg3);color:var(--text)}
+.emp-body{flex:1;padding:28px;max-width:700px;width:100%;margin:0 auto}
+.sec-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;font-family:'IBM Plex Mono',monospace}
+.target-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.target-icon{font-size:28px}
+.target-info{flex:1}
+.target-name{font-size:16px;font-weight:700}
+.target-meta{font-size:12px;color:var(--text2);margin-top:2px}
+.target-right{text-align:right}
+.target-lbl{font-size:11px;color:var(--text3)}
+.target-val{font-size:20px;font-weight:700;font-family:'IBM Plex Mono',monospace}
+
+.week-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.wtab{
+  padding:7px 14px;border-radius:var(--r-sm);border:1px solid var(--border);
+  background:var(--bg3);color:var(--text2);font-size:12px;cursor:pointer;
+  font-family:'IBM Plex Mono',monospace;transition:all .15s;
+}
+.wtab.cur{border-color:rgba(255,255,255,.2);color:var(--text)}
+.wtab.sel{border-color:var(--accent);background:var(--accent-dim);color:var(--accent);font-weight:600}
+.wtab.done-g{border-color:var(--green-border);color:var(--green)}
+.wtab.done-b{border-color:var(--blue-border);color:var(--blue)}
+.wtab.done-y{border-color:var(--yellow-border);color:var(--yellow)}
+
+.input-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:20px}
+.input-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.input-row .form-input{flex:1;min-width:120px}
+
+.progress-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:20px}
+.progress-header{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px}
+.progress-bar{height:10px;background:var(--bg4);border-radius:5px;overflow:hidden}
+.progress-fill{height:100%;border-radius:5px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.progress-pct{font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;margin-top:8px}
+
+.log-table{width:100%;border-collapse:collapse}
+.log-table td{padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.log-table tr:last-child td{border-bottom:none}
+.log-week{color:var(--text3);font-family:'IBM Plex Mono',monospace;font-size:12px;width:65px}
+.log-barwrap{width:42%;padding:0 14px}
+.log-track{height:6px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.log-fill{height:100%;border-radius:3px}
+.log-amt{text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:600;min-width:80px}
+.log-memo{font-size:11px;color:var(--text3);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:10px}
+
+/* ── ADMIN SCREEN ── */
+#scr-admin{flex-direction:row}
+.sidebar{
+  width:230px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:10;
+}
+.sb-head{padding:22px 20px 16px}
+.sb-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px}
+.sb-sub{font-size:10px;color:var(--text3);font-family:'IBM Plex Mono',monospace;letter-spacing:1px;margin-top:2px}
+.sb-badge{display:inline-block;font-size:10px;padding:2px 8px;background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.25);border-radius:4px;font-family:'IBM Plex Mono',monospace;margin-top:6px}
+.sb-nav{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:2px}
+.snav{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;
+  border-radius:var(--r-sm);cursor:pointer;font-size:13px;
+  color:var(--text2);border:1px solid transparent;transition:all .15s;
+}
+.snav:hover{background:var(--bg3);color:var(--text)}
+.snav.active{background:var(--accent-dim);border-color:rgba(59,130,246,.2);color:var(--accent);font-weight:600}
+.snav-icon{font-size:15px;width:20px;text-align:center}
+.sb-foot{padding:14px 20px;border-top:1px solid var(--border)}
+.sb-out{width:100%;padding:8px;border:1px solid var(--border2);border-radius:var(--r-sm);background:transparent;color:var(--text3);font-size:12px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all .15s}
+.sb-out:hover{color:var(--text);background:var(--bg3)}
+
+.admin-main{margin-left:230px;flex:1;padding:28px 32px;overflow-y:auto;min-height:100vh}
+.ph{margin-bottom:22px}
+.ph-title{font-size:20px;font-weight:700}
+.ph-sub{font-size:12px;color:var(--text3);margin-top:3px}
+.apage{display:none}
+.apage.on{display:block}
+
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:14px}
+.card-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px;font-family:'IBM Plex Mono',monospace}
+
+.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.metric{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-sm);padding:14px}
+.metric-lbl{font-size:11px;color:var(--text3);margin-bottom:5px}
+.metric-val{font-size:20px;font-weight:700;font-family:'IBM Plex Mono',monospace}
+.metric-sub{font-size:11px;color:var(--text3);margin-top:2px}
+
+.groups-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.gpanel{border-radius:var(--r);padding:16px;border:1px solid}
+.gpanel-g{background:rgba(34,197,94,.05);border-color:var(--green-border)}
+.gpanel-b{background:rgba(59,130,246,.05);border-color:var(--blue-border)}
+.gpanel-y{background:rgba(234,179,8,.05);border-color:var(--yellow-border)}
+.gp-head{font-size:12px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.gp-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.gp-row{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px}
+.gp-row b{color:var(--text);font-family:'IBM Plex Mono',monospace}
+
+.grp-label{
+  font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+  font-family:'IBM Plex Mono',monospace;margin:16px 0 8px;padding:6px 10px;
+  border-radius:var(--r-sm);display:flex;align-items:center;gap:8px;
+}
+.gl-g{background:var(--green-dim);color:var(--green);border:1px solid var(--green-border)}
+.gl-b{background:var(--blue-dim);color:var(--blue);border:1px solid var(--blue-border)}
+.gl-y{background:var(--yellow-dim);color:var(--yellow);border:1px solid var(--yellow-border)}
+
+.lb-row{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;
+  border-radius:var(--r-sm);margin-bottom:6px;background:var(--bg3);
+  border:1px solid var(--border);transition:border-color .15s;
+}
+.lb-row.top1{border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.04)}
+.lb-rank{font-size:16px;width:28px;text-align:center;flex-shrink:0}
+.lb-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.lb-info{flex:1;min-width:0}
+.lb-name{font-size:13px;font-weight:600}
+.lb-dept{font-size:11px;color:var(--text3)}
+.lb-barwrap{width:120px;flex-shrink:0}
+.lb-track{height:5px;background:var(--bg4);border-radius:3px;overflow:hidden;margin-top:5px}
+.lb-fill{height:100%;border-radius:3px}
+.lb-pct{font-size:14px;font-weight:700;font-family:'IBM Plex Mono',monospace;width:58px;text-align:right;flex-shrink:0}
+.lb-pct.gold{color:var(--gold)}
+.lb-amt{font-size:11px;color:var(--text3);text-align:right;width:80px;flex-shrink:0;font-family:'IBM Plex Mono',monospace}
+
+.dtable{width:100%;border-collapse:collapse;font-size:12px}
+.dtable th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border2);color:var(--text3);font-weight:500;font-size:11px}
+.dtable td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+.dtable tr:last-child td{border-bottom:none}
+.dtable tr:hover td{background:rgba(255,255,255,.015)}
+.mono{font-family:'IBM Plex Mono',monospace;font-weight:600}
+
+.gbadge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.gb-g{background:var(--green-dim);color:var(--green);border:1px solid var(--green-border)}
+.gb-b{background:var(--blue-dim);color:var(--blue);border:1px solid var(--blue-border)}
+.gb-y{background:var(--yellow-dim);color:var(--yellow);border:1px solid var(--yellow-border)}
+
+.mform{display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:16px}
+.flbl{font-size:11px;color:var(--text3);margin-bottom:4px;display:block}
+
+.aw-winner{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.25);border-radius:var(--r);padding:16px 20px;margin-bottom:10px;display:flex;align-items:center;gap:14px}
+.aw-icon{font-size:28px}
+.aw-info{flex:1}
+.aw-title{font-size:14px;font-weight:700}
+.aw-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.aw-form{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:end}
+.ahrow{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:6px;font-size:13px;flex-wrap:wrap}
+
+.btn-primary{padding:10px 20px;background:var(--accent);border:none;border-radius:var(--r-sm);color:#fff;font-size:13px;font-weight:600;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all .15s}
+.btn-primary:hover{background:#2563eb}
+.btn-ghost{padding:10px 16px;background:transparent;border:1px solid var(--border2);border-radius:var(--r-sm);color:var(--text2);font-size:13px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all .15s}
+.btn-ghost:hover{background:var(--bg3);color:var(--text)}
+.btn-del{padding:5px 10px;background:transparent;border:1px solid rgba(239,68,68,.3);border-radius:var(--r-sm);color:var(--red);font-size:12px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all .15s}
+.btn-del:hover{background:rgba(239,68,68,.1)}
+.btn-gold{padding:10px 20px;background:var(--gold);border:none;border-radius:var(--r-sm);color:#1a1000;font-size:13px;font-weight:700;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-gold:hover{background:#d97706}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--bg2);border:1px solid var(--border3);color:var(--text);padding:10px 22px;border-radius:var(--r);font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:999;box-shadow:0 4px 30px rgba(0,0,0,.5);white-space:nowrap}
+.toast.on{opacity:1}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-bg.on{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:26px;max-width:360px;width:92%}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:8px}
+.modal-msg{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.6}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end}
+
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+.empty{text-align:center;padding:30px;color:var(--text3);font-size:13px}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- ══════ LOGIN ══════ -->
+<div id="scr-login" class="screen on">
+  <div class="login-bg"></div>
+  <div class="login-grid"></div>
+  <div class="login-box">
+    <div class="login-brand">
+      <div class="login-brand-icon">🏆</div>
+      <div class="login-brand-title">SALES TRACKER</div>
+      <div class="login-brand-sub">영업 실적 관리 시스템</div>
+    </div>
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="setRole('emp',this)">영업사원 로그인</button>
+      <button class="role-tab"        onclick="setRole('adm',this)">관리자 로그인</button>
+    </div>
+    <!-- 영업사원 -->
+    <div id="lp-emp">
+      <div class="form-group">
+        <label class="form-label">영업사원 선택</label>
+        <select id="emp-sel" class="form-input"><option value="">— 선택하세요 —</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">비밀번호 (사번 4자리)</label>
+        <input type="password" id="emp-pw" class="form-input" placeholder="예: 0001" maxlength="4"
+               onkeydown="if(event.key==='Enter')doLoginEmp()"/>
+      </div>
+      <button class="btn-login" onclick="doLoginEmp()">로그인</button>
+      <div class="login-hint">비밀번호 = 사번 4자리</div>
+    </div>
+    <!-- 관리자 -->
+    <div id="lp-adm" style="display:none">
+      <div class="form-group">
+        <label class="form-label">관리자 ID</label>
+        <input type="text" id="adm-id" class="form-input" placeholder="admin"
+               onkeydown="if(event.key==='Enter')doLoginAdm()"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">비밀번호</label>
+        <input type="password" id="adm-pw" class="form-input" placeholder="••••••••"
+               onkeydown="if(event.key==='Enter')doLoginAdm()"/>
+      </div>
+      <button class="btn-login" onclick="doLoginAdm()">관리자 로그인</button>
+      <div class="login-hint">ID: admin &nbsp;/&nbsp; PW: admin1234</div>
+    </div>
+    <div class="login-err" id="login-err"></div>
+  </div>
+</div>
+
+<!-- ══════ EMPLOYEE ══════ -->
+<div id="scr-emp" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">SALES TRACKER</div>
+    <div class="topbar-sep"></div>
+    <div class="topbar-user" id="e-topname"></div>
+    <div class="gchip" id="e-topgrp"></div>
+    <div class="topbar-right">
+      <span style="font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace" id="e-topmon"></span>
+      <button class="btn-out" onclick="logout()">로그아웃</button>
+    </div>
+  </div>
+  <div class="emp-body">
+    <div class="sec-title">내 정보</div>
+    <div class="target-card">
+      <div class="target-icon" id="e-icon">👤</div>
+      <div class="target-info">
+        <div class="target-name" id="e-name"></div>
+        <div class="target-meta" id="e-dept"></div>
+      </div>
+      <div class="target-right">
+        <div class="target-lbl">월 매출 목표</div>
+        <div class="target-val" id="e-target"></div>
+      </div>
+    </div>
+
+    <div class="sec-title">주간 실적 입력</div>
+    <div class="week-tabs" id="e-wtabs"></div>
+    <div class="input-card">
+      <div style="font-size:12px;color:var(--text2)" id="e-wlabel">주차를 선택하세요</div>
+      <div class="input-row">
+        <input type="number" id="e-sales" class="form-input" placeholder="매출액 (만원)" min="0" step="10"/>
+        <input type="text"   id="e-memo"  class="form-input" placeholder="메모 (선택)" maxlength="50"/>
+        <button class="btn-primary" onclick="submitSales()">등록</button>
+        <button class="btn-ghost"   onclick="document.getElementById('e-sales').value='';document.getElementById('e-memo').value=''">초기화</button>
+      </div>
+    </div>
+
+    <div class="sec-title">이달 진행 현황</div>
+    <div class="progress-card">
+      <div class="progress-header">
+        <span>목표 달성률</span>
+        <span id="e-prog-frac" style="font-family:'IBM Plex Mono',monospace"></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="e-prog-fill" style="width:0%"></div></div>
+      <div class="progress-pct" id="e-prog-pct">0%</div>
+      <div class="divider"></div>
+      <table class="log-table" id="e-log"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ ADMIN ══════ -->
+<div id="scr-admin" class="screen">
+  <aside class="sidebar">
+    <div class="sb-head">
+      <div class="sb-logo">SALES TRACKER</div>
+      <div class="sb-sub">ADMIN PANEL</div>
+      <div class="sb-badge">ADMINISTRATOR</div>
+    </div>
+    <nav class="sb-nav">
+      <div class="snav active"   onclick="goPage('dashboard',this)"><span class="snav-icon">📊</span>대시보드</div>
+      <div class="snav"          onclick="goPage('ranking',this)"><span class="snav-icon">🏅</span>그룹별 랭킹</div>
+      <div class="snav"          onclick="goPage('members',this)"><span class="snav-icon">👥</span>직원 관리</div>
+      <div class="snav"          onclick="goPage('records',this)"><span class="snav-icon">📋</span>전체 실적</div>
+      <div class="snav"          onclick="goPage('awards',this)"><span class="snav-icon">🎁</span>포상 관리</div>
+    </nav>
+    <div class="sb-foot"><button class="sb-out" onclick="logout()">로그아웃</button></div>
+  </aside>
+  <main class="admin-main">
+
+    <!-- DASHBOARD -->
+    <div id="ap-dashboard" class="apage on">
+      <div class="ph"><div class="ph-title">대시보드</div><div class="ph-sub" id="d-sub"></div></div>
+      <div class="metrics-row" id="d-metrics"></div>
+      <div class="groups-grid" id="d-groups"></div>
+      <div class="card"><div class="card-title">그룹별 TOP 3 — 달성률 기준</div><div id="d-top3"></div></div>
+    </div>
+
+    <!-- RANKING -->
+    <div id="ap-ranking" class="apage">
+      <div class="ph"><div class="ph-title">그룹별 랭킹</div><div class="ph-sub">달성률(%) 기준 · 목표가 비슷한 체급 내 공정 경쟁</div></div>
+      <div class="card"><div id="rank-body"></div></div>
+    </div>
+
+    <!-- MEMBERS -->
+    <div id="ap-members" class="apage">
+      <div class="ph"><div class="ph-title">직원 관리</div><div class="ph-sub">목표금액 기준 자동 그룹 배정 (상위 1/3 → Green, 중위 1/3 → Blue, 하위 1/3 → Yellow)</div></div>
+      <div class="card">
+        <div class="card-title">직원 추가</div>
+        <div class="mform">
+          <div><label class="flbl">이름</label><input id="m-name" class="form-input" placeholder="홍길동"/></div>
+          <div><label class="flbl">사번 (4자리)</label><input id="m-eid" class="form-input" placeholder="0101" maxlength="4"/></div>
+          <div><label class="flbl">소속팀</label><input id="m-dept" class="form-input" placeholder="서울1팀"/></div>
+          <div><label class="flbl">월 목표 (만원)</label><input id="m-tgt" class="form-input" type="number" placeholder="2000" min="0"/></div>
+          <div style="display:flex;align-items:flex-end"><button class="btn-primary" onclick="addMember()">추가</button></div>
+        </div>
+        <div class="card-title">전체 직원 <span id="m-count" style="color:var(--text)"></span></div>
+        <div style="overflow-x:auto"><table class="dtable"><thead><tr><th>이름</th><th>사번</th><th>소속팀</th><th>월 목표</th><th>그룹</th><th>이달 달성률</th><th></th></tr></thead><tbody id="m-tbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- RECORDS -->
+    <div id="ap-records" class="apage">
+      <div class="ph"><div class="ph-title">전체 실적</div><div class="ph-sub">전 직원 주간 입력 내역</div></div>
+      <div class="card">
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <select id="rf-grp" class="form-input" style="width:140px" onchange="renderRecords()">
+            <option value="">전체 그룹</option>
+            <option value="green">🟢 Green</option>
+            <option value="blue">🔵 Blue</option>
+            <option value="yellow">🟡 Yellow</option>
+          </select>
+          <select id="rf-mem" class="form-input" style="width:160px" onchange="renderRecords()">
+            <option value="">전체 직원</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto"><table class="dtable"><thead><tr><th>이름</th><th>그룹</th><th>소속</th><th>주차</th><th>매출</th><th>메모</th><th></th></tr></thead><tbody id="r-tbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- AWARDS -->
+    <div id="ap-awards" class="apage">
+      <div class="ph"><div class="ph-title">포상 관리</div><div class="ph-sub">그룹별 달성률 1위 시상</div></div>
+      <div id="aw-winners"></div>
+      <div class="card">
+        <div class="card-title">포상 등록</div>
+        <div class="aw-form">
+          <div><label class="flbl">그룹</label><select id="aw-grp" class="form-input" onchange="updateAwMember()"><option value="green">🟢 Green</option><option value="blue">🔵 Blue</option><option value="yellow">🟡 Yellow</option></select></div>
+          <div><label class="flbl">수상자</label><select id="aw-mem" class="form-input"></select></div>
+          <div><label class="flbl">포상 내용</label><input id="aw-prize" class="form-input" value="치킨쿠폰 2만원권"/></div>
+          <div style="display:flex;align-items:flex-end"><button class="btn-gold" onclick="addAward()">🏆 등록</button></div>
+        </div>
+      </div>
+      <div class="card"><div class="card-title">포상 이력</div><div id="aw-hist"></div></div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-t"></div>
+    <div class="modal-msg"   id="modal-m"></div>
+    <div class="modal-btns">
+      <button class="btn-ghost"   onclick="closeModal()">취소</button>
+      <button class="btn-primary" id="modal-ok">확인</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   DATE HELPERS
+══════════════════════════════════════ */
+const NOW   = new Date();
+const YEAR  = NOW.getFullYear();
+const MON   = NOW.getMonth();
+const MSTR  = `${YEAR}-${String(MON+1).padStart(2,'0')}`;
+const MO_KO = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+
+function weekNum(d){
+  const j=new Date(d.getFullYear(),0,1);
+  return Math.ceil((((d-j)/86400000)+j.getDay()+1)/7);
+}
+const CUR_WK = 'W'+weekNum(NOW);
+
+function getMonthWeeks(){
+  return [1,2,3,4].map(w=>{
+    const d=new Date(YEAR,MON,1+(w-1)*7);
+    const k='W'+weekNum(d);
+    return {label:`${w}주차`,key:k,cur:k===CUR_WK};
+  });
+}
+
+/* ══════════════════════════════════════
+   DATABASE
+══════════════════════════════════════ */
+const ADMIN_CRED = {id:'admin',pw:'admin1234'};
+const COLORS = ['#3b82f6','#22c55e','#eab308','#f97316','#a78bfa','#ec4899','#06b6d4','#84cc16'];
+
+let DB = {
+  members:[
+    {uid:1, name:'김민준', eid:'0001', dept:'서울1팀', target:4500},
+    {uid:2, name:'이서연', eid:'0002', dept:'서울1팀', target:4200},
+    {uid:3, name:'박지훈', eid:'0003', dept:'서울2팀', target:3900},
+    {uid:4, name:'최지아', eid:'0004', dept:'서울2팀', target:3600},
+    {uid:5, name:'정현우', eid:'0005', dept:'부산팀',  target:3200},
+    {uid:6, name:'강수민', eid:'0006', dept:'부산팀',  target:2800},
+    {uid:7, name:'윤도현', eid:'0007', dept:'대구팀',  target:2400},
+    {uid:8, name:'임하은', eid:'0008', dept:'대구팀',  target:2000},
+    {uid:9, name:'한서준', eid:'0009', dept:'광주팀',  target:1700},
+    {uid:10,name:'오유진', eid:'0010', dept:'광주팀',  target:1400},
+    {uid:11,name:'권민서', eid:'0011', dept:'인천팀',  target:1100},
+    {uid:12,name:'백지원', eid:'0012', dept:'인천팀',  target:900},
+    {uid:13,name:'신예준', eid:'0013', dept:'수원팀',  target:700},
+    {uid:14,name:'류아린', eid:'0014', dept:'수원팀',  target:500},
+    {uid:15,name:'남태현', eid:'0015', dept:'대전팀',  target:350},
+  ],
+  records:[
+    {rid:101,uid:1, week:'W14',amount:3200,memo:'A사 계약',  month:MSTR},
+    {rid:102,uid:2, week:'W14',amount:2900,memo:'B사 갱신',  month:MSTR},
+    {rid:103,uid:3, week:'W14',amount:2100,memo:'',          month:MSTR},
+    {rid:104,uid:4, week:'W14',amount:1800,memo:'C사 신규',  month:MSTR},
+    {rid:105,uid:5, week:'W14',amount:1950,memo:'D사 미팅',  month:MSTR},
+    {rid:106,uid:6, week:'W14',amount:1700,memo:'',          month:MSTR},
+    {rid:107,uid:7, week:'W14',amount:1200,memo:'E사 계약',  month:MSTR},
+    {rid:108,uid:8, week:'W14',amount:950, memo:'',          month:MSTR},
+    {rid:109,uid:9, week:'W14',amount:820, memo:'F사 방문',  month:MSTR},
+    {rid:110,uid:10,week:'W14',amount:730, memo:'',          month:MSTR},
+    {rid:111,uid:11,week:'W14',amount:610, memo:'',          month:MSTR},
+    {rid:112,uid:12,week:'W14',amount:540, memo:'G사 미팅',  month:MSTR},
+    {rid:113,uid:13,week:'W14',amount:320, memo:'',          month:MSTR},
+    {rid:114,uid:14,week:'W14',amount:260, memo:'',          month:MSTR},
+    {rid:115,uid:15,week:'W14',amount:190, memo:'H사 방문',  month:MSTR},
+    {rid:116,uid:1, week:'W13',amount:980, memo:'',          month:MSTR},
+    {rid:117,uid:2, week:'W13',amount:860, memo:'',          month:MSTR},
+    {rid:118,uid:6, week:'W13',amount:750, memo:'',          month:MSTR},
+    {rid:119,uid:9, week:'W13',amount:640, memo:'',          month:MSTR},
+    {rid:120,uid:12,week:'W13',amount:480, memo:'',          month:MSTR},
+    {rid:121,uid:15,week:'W13',amount:280, memo:'',          month:MSTR},
+  ],
+  awards:[
+    {month:'2025-03',group:'green', uid:1, prize:'치킨쿠폰 2만원권',note:'Green 3월 1위'},
+    {month:'2025-03',group:'blue',  uid:6, prize:'치킨쿠폰 2만원권',note:'Blue 3월 1위'},
+    {month:'2025-03',group:'yellow',uid:13,prize:'치킨쿠폰 2만원권',note:'Yellow 3월 1위'},
+  ],
+  nextRid:200, nextUid:16,
+};
+
+/* ══════════════════════════════════════
+   GROUP LOGIC
+   목표금액 내림차순 → 상위1/3 Green, 중1/3 Blue, 하1/3 Yellow
+   평가: 달성률(%) = 이달누적/목표×100
+══════════════════════════════════════ */
+function buildGroupMap(){
+  const sorted=[...DB.members].sort((a,b)=>b.target-a.target);
+  const n=sorted.length;
+  const c1=Math.ceil(n/3), c2=Math.ceil(2*n/3);
+  const m={};
+  sorted.forEach((mem,i)=>{ m[mem.uid]=i<c1?'green':i<c2?'blue':'yellow'; });
+  return m;
+}
+function groupOf(uid){ return buildGroupMap()[uid]||'yellow'; }
+function groupLabel(g){ return g==='green'?'🟢 Green':g==='blue'?'🔵 Blue':'🟡 Yellow'; }
+function groupColor(g){ return g==='green'?'var(--green)':g==='blue'?'var(--blue)':'var(--yellow)'; }
+function groupBadgeCls(g){ return 'gb-'+(g==='green'?'g':g==='blue'?'b':'y'); }
+function groupChipCls(g){ return 'gc-'+(g==='green'?'g':g==='blue'?'b':'y'); }
+function groupPanelCls(g){ return 'gpanel-'+(g==='green'?'g':g==='blue'?'b':'y'); }
+function groupLabelCls(g){ return 'gl-'+(g==='green'?'g':g==='blue'?'b':'y'); }
+
+function memberTotal(uid){ return DB.records.filter(r=>r.uid===uid&&r.month===MSTR).reduce((s,r)=>s+r.amount,0); }
+function achRate(uid){ const m=DB.members.find(m=>m.uid===uid); return m&&m.target?memberTotal(uid)/m.target*100:0; }
+
+function rankByGroup(){
+  const gmap=buildGroupMap();
+  const bg={green:[],blue:[],yellow:[]};
+  DB.members.forEach(m=>{
+    const g=gmap[m.uid];
+    bg[g].push({...m,group:g,total:memberTotal(m.uid),rate:achRate(m.uid)});
+  });
+  ['green','blue','yellow'].forEach(g=>bg[g].sort((a,b)=>b.rate-a.rate));
+  return bg;
+}
+
+function fmt(n){ return Number(n).toLocaleString()+'만'; }
+
+/* ══════════════════════════════════════
+   AUTH
+══════════════════════════════════════ */
+let CU=null; // currentUser
+let loginRole='emp';
+
+function setRole(r,el){
+  loginRole=r;
+  document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('lp-emp').style.display=r==='emp'?'':'none';
+  document.getElementById('lp-adm').style.display=r==='adm'?'':'none';
+  document.getElementById('login-err').textContent='';
+}
+
+function populateEmpSelect(){
+  const sel=document.getElementById('emp-sel');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">— 선택하세요 —</option>';
+  [...DB.members].sort((a,b)=>a.name.localeCompare(b.name,'ko')).forEach(m=>{
+    sel.innerHTML+=`<option value="${m.uid}">${m.name} (${m.dept})</option>`;
+  });
+  if(cur) sel.value=cur;
+}
+populateEmpSelect();
+
+function doLoginEmp(){
+  const uid=parseInt(document.getElementById('emp-sel').value);
+  const pw=document.getElementById('emp-pw').value.trim();
+  const err=document.getElementById('login-err');
+  if(!uid){err.textContent='직원을 선택해 주세요';return;}
+  const m=DB.members.find(m=>m.uid===uid);
+  if(!m){err.textContent='직원을 찾을 수 없습니다';return;}
+  if(pw!==m.eid){err.textContent='비밀번호가 올바르지 않습니다';return;}
+  CU={role:'emp',uid};
+  err.textContent='';
+  showScreen('scr-emp');
+  initEmpScreen();
+}
+
+function doLoginAdm(){
+  const id=document.getElementById('adm-id').value.trim();
+  const pw=document.getElementById('adm-pw').value;
+  const err=document.getElementById('login-err');
+  if(id!==ADMIN_CRED.id||pw!==ADMIN_CRED.pw){err.textContent='아이디 또는 비밀번호가 올바르지 않습니다';return;}
+  CU={role:'adm'};
+  err.textContent='';
+  showScreen('scr-admin');
+  renderDashboard();
+}
+
+function logout(){
+  CU=null;
+  document.getElementById('emp-pw').value='';
+  document.getElementById('adm-pw').value='';
+  document.getElementById('emp-sel').value='';
+  document.getElementById('adm-id').value='';
+  document.getElementById('login-err').textContent='';
+  showScreen('scr-login');
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+
+/* ══════════════════════════════════════
+   EMPLOYEE SCREEN
+══════════════════════════════════════ */
+let selWk=CUR_WK;
+
+function initEmpScreen(){
+  const m=DB.members.find(m=>m.uid===CU.uid);
+  const g=groupOf(m.uid);
+  document.getElementById('e-topname').textContent=m.name;
+  const gc=document.getElementById('e-topgrp');
+  gc.className='gchip '+groupChipCls(g);
+  gc.textContent=groupLabel(g);
+  document.getElementById('e-topmon').textContent=`${YEAR}년 ${MO_KO[MON]}`;
+  document.getElementById('e-name').textContent=m.name;
+  document.getElementById('e-dept').textContent=`${m.dept} · ${groupLabel(g)}`;
+  document.getElementById('e-target').textContent=fmt(m.target);
+  document.getElementById('e-icon').textContent=g==='green'?'🟢':g==='blue'?'🔵':'🟡';
+  selWk=CUR_WK;
+  renderEmpWeekTabs();
+  renderEmpProgress();
+  renderEmpLog();
+}
+
+function renderEmpWeekTabs(){
+  const uid=CU.uid;
+  const g=groupOf(uid);
+  const weeks=getMonthWeeks();
+  const el=document.getElementById('e-wtabs');
+  const doneCls='done-'+(g==='green'?'g':g==='blue'?'b':'y');
+  el.innerHTML=weeks.map(({label,key,cur})=>{
+    const rec=DB.records.find(r=>r.uid===uid&&r.week===key&&r.month===MSTR);
+    const isSel=key===selWk;
+    let cls='wtab';
+    if(isSel) cls+=' sel';
+    else if(rec) cls+=' '+doneCls;
+    else if(cur) cls+=' cur';
+    return `<div class="${cls}" onclick="selectWk('${key}')">${label}${rec?' · '+fmt(rec.amount):cur?' (이번주)':''}</div>`;
+  }).join('');
+  const rec=DB.records.find(r=>r.uid===uid&&r.week===selWk&&r.month===MSTR);
+  const wlabel=weeks.find(w=>w.key===selWk)?.label||'';
+  document.getElementById('e-wlabel').textContent=wlabel+' 매출 입력'+(rec?' (수정 모드)':'');
+  document.getElementById('e-sales').value=rec?rec.amount:'';
+  document.getElementById('e-memo').value=rec?rec.memo:'';
+}
+
+function selectWk(k){ selWk=k; renderEmpWeekTabs(); }
+
+function submitSales(){
+  const uid=CU.uid;
+  const amt=parseInt(document.getElementById('e-sales').value);
+  const memo=document.getElementById('e-memo').value.trim();
+  if(isNaN(amt)||amt<0){showToast('⚠ 올바른 금액을 입력해 주세요');return;}
+  const ex=DB.records.find(r=>r.uid===uid&&r.week===selWk&&r.month===MSTR);
+  if(ex){
+    openModal('실적 수정','이미 등록된 주차입니다. 수정하시겠습니까?',()=>{
+      ex.amount=amt;ex.memo=memo;
+      showToast('✅ 실적이 수정되었습니다');
+      renderEmpWeekTabs();renderEmpProgress();renderEmpLog();
+    });
+  } else {
+    DB.records.push({rid:DB.nextRid++,uid,week:selWk,amount:amt,memo,month:MSTR});
+    showToast('🎉 실적이 등록되었습니다!');
+    renderEmpWeekTabs();renderEmpProgress();renderEmpLog();
+  }
+}
+
+function renderEmpProgress(){
+  const uid=CU.uid;
+  const m=DB.members.find(m=>m.uid===uid);
+  const g=groupOf(uid);
+  const total=memberTotal(uid);
+  const rate=m.target?Math.round(total/m.target*100):0;
+  const color=groupColor(g);
+  const fill=document.getElementById('e-prog-fill');
+  fill.style.width=Math.min(rate,100)+'%';
+  fill.style.background=color;
+  const pctEl=document.getElementById('e-prog-pct');
+  pctEl.textContent=rate+'%';
+  pctEl.style.color=rate>=100?'var(--gold)':color;
+  document.getElementById('e-prog-frac').textContent=fmt(total)+' / '+fmt(m.target);
+}
+
+function renderEmpLog(){
+  const uid=CU.uid;
+  const m=DB.members.find(m=>m.uid===uid);
+  const g=groupOf(uid);
+  const color=groupColor(g);
+  const recs=DB.records.filter(r=>r.uid===uid&&r.month===MSTR);
+  const maxA=Math.max(...recs.map(r=>r.amount),1);
+  const el=document.getElementById('e-log');
+  const weeks=getMonthWeeks();
+  if(!recs.length){el.innerHTML='<tr><td class="empty" colspan="4">아직 입력된 실적이 없습니다</td></tr>';return;}
+  el.innerHTML=weeks.map(({label,key})=>{
+    const r=recs.find(r=>r.week===key);
+    if(!r) return `<tr><td class="log-week">${label}</td><td class="log-barwrap"><div class="log-track"></div></td><td class="log-amt" style="color:var(--text3)">—</td><td class="log-memo"></td></tr>`;
+    const bar=Math.round(r.amount/maxA*100);
+    return `<tr>
+      <td class="log-week">${label}</td>
+      <td class="log-barwrap"><div class="log-track"><div class="log-fill" style="width:${bar}%;background:${color}"></div></div></td>
+      <td class="log-amt">${fmt(r.amount)}</td>
+      <td class="log-memo">${r.memo||''}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════
+   ADMIN PAGES
+══════════════════════════════════════ */
+function goPage(name,el){
+  document.querySelectorAll('.apage').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.snav').forEach(n=>n.classList.remove('active'));
+  document.getElementById('ap-'+name).classList.add('on');
+  el.classList.add('active');
+  if(name==='dashboard') renderDashboard();
+  else if(name==='ranking') renderRanking();
+  else if(name==='members') renderMembers();
+  else if(name==='records') renderRecords();
+  else if(name==='awards') renderAwards();
+}
+
+/* ── DASHBOARD ── */
+function renderDashboard(){
+  const gmap=buildGroupMap();
+  const bg=rankByGroup();
+  const all=DB.members.map(m=>({...m,group:gmap[m.uid],total:memberTotal(m.uid),rate:achRate(m.uid)}));
+  const grand=all.reduce((s,m)=>s+m.total,0);
+  const avgR=all.length?all.reduce((s,m)=>s+m.rate,0)/all.length:0;
+  const over=all.filter(m=>m.rate>=100).length;
+
+  document.getElementById('d-sub').textContent=`${YEAR}년 ${MO_KO[MON]} · 총 ${DB.members.length}명`;
+  document.getElementById('d-metrics').innerHTML=`
+    <div class="metric"><div class="metric-lbl">팀 전체 누적 매출</div><div class="metric-val">${fmt(grand)}</div></div>
+    <div class="metric"><div class="metric-lbl">평균 달성률</div><div class="metric-val" style="color:var(--green)">${Math.round(avgR)}%</div></div>
+    <div class="metric"><div class="metric-lbl">목표 달성자</div><div class="metric-val">${over}명</div><div class="metric-sub">/ ${DB.members.length}명</div></div>
+    <div class="metric"><div class="metric-lbl">전체 직원</div><div class="metric-val">${DB.members.length}명</div></div>`;
+
+  document.getElementById('d-groups').innerHTML=['green','blue','yellow'].map(g=>{
+    const list=bg[g];
+    const gTotal=list.reduce((s,m)=>s+m.total,0);
+    const gAvg=list.length?list.reduce((s,m)=>s+m.rate,0)/list.length:0;
+    const top=list[0];
+    const tgtRange=list.length?`목표 ${fmt(Math.min(...list.map(m=>m.target)))} ~ ${fmt(Math.max(...list.map(m=>m.target)))}`:'-';
+    return `<div class="gpanel ${groupPanelCls(g)}">
+      <div class="gp-head"><div class="gp-dot" style="background:${groupColor(g)}"></div>${groupLabel(g)}</div>
+      <div class="gp-row"><span>인원</span><b>${list.length}명</b></div>
+      <div class="gp-row"><span>목표 범위</span><b style="font-size:11px">${tgtRange}</b></div>
+      <div class="gp-row"><span>그룹 누적</span><b>${fmt(gTotal)}</b></div>
+      <div class="gp-row"><span>평균 달성률</span><b>${Math.round(gAvg)}%</b></div>
+      <div class="gp-row"><span>현재 1위</span><b>${top?top.name:'—'}</b></div>
+      <div class="gp-row"><span>1위 달성률</span><b style="color:${groupColor(g)}">${top?Math.round(top.rate)+'%':'—'}</b></div>
+    </div>`;
+  }).join('');
+
+  let h='';
+  ['green','blue','yellow'].forEach(g=>{
+    const list=bg[g].slice(0,3);
+    h+=`<div class="grp-label ${groupLabelCls(g)}">${groupLabel(g)}</div>`;
+    list.forEach((m,i)=>{ h+=lbRow(m,i,groupColor(g),true); });
+  });
+  document.getElementById('d-top3').innerHTML=h;
+}
+
+/* ── RANKING ── */
+function renderRanking(){
+  const bg=rankByGroup();
+  let h='';
+  ['green','blue','yellow'].forEach(g=>{
+    const list=bg[g];
+    const tgtRange=list.length?`목표 ${fmt(Math.min(...list.map(m=>m.target)))} ~ ${fmt(Math.max(...list.map(m=>m.target)))}`:'-';
+    h+=`<div class="grp-label ${groupLabelCls(g)}">${groupLabel(g)} — ${list.length}명 &nbsp;·&nbsp; ${tgtRange} &nbsp;·&nbsp; 달성률 순</div>`;
+    if(!list.length){h+='<div class="empty">데이터 없음</div>';return;}
+    list.forEach((m,i)=>{ h+=lbRow(m,i,groupColor(g),false); });
+  });
+  document.getElementById('rank-body').innerHTML=h;
+}
+
+function lbRow(m,i,color,compact){
+  const icon=i===0?'🥇':i===1?'🥈':i===2?'🥉':`${i+1}`;
+  const pct=Math.min(Math.round(m.rate),100);
+  const isgold=m.rate>=100;
+  return `<div class="lb-row${i===0?' top1':''}">
+    <div class="lb-rank">${icon}</div>
+    <div class="lb-av" style="background:${color}22;color:${color}">${m.name.slice(0,2)}</div>
+    <div class="lb-info">
+      <div class="lb-name">${m.name} <span style="font-size:11px;color:var(--text3)">${m.dept}</span></div>
+      ${compact?'':'<div class="lb-dept">목표 '+fmt(m.target)+'</div>'}
+      <div class="lb-barwrap"><div class="lb-track"><div class="lb-fill" style="width:${pct}%;background:${color}"></div></div></div>
+    </div>
+    <div class="lb-pct${isgold?' gold':''}">${Math.round(m.rate)}%</div>
+    <div class="lb-amt">${fmt(m.total)}</div>
+  </div>`;
+}
+
+/* ── MEMBERS ── */
+function renderMembers(){
+  const gmap=buildGroupMap();
+  document.getElementById('m-count').textContent=`(${DB.members.length}명)`;
+  const sorted=[...DB.members].sort((a,b)=>b.target-a.target);
+  document.getElementById('m-tbody').innerHTML=sorted.map(m=>{
+    const g=gmap[m.uid];
+    const rate=Math.round(achRate(m.uid));
+    const color=groupColor(g);
+    return `<tr>
+      <td>${m.name}</td>
+      <td class="mono">${m.eid}</td>
+      <td>${m.dept}</td>
+      <td class="mono">${fmt(m.target)}</td>
+      <td><span class="gbadge ${groupBadgeCls(g)}">${groupLabel(g)}</span></td>
+      <td><span class="mono" style="color:${rate>=100?'var(--gold)':color}">${rate}%</span></td>
+      <td><button class="btn-del" onclick="delMember(${m.uid})">삭제</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function addMember(){
+  const name=document.getElementById('m-name').value.trim();
+  const eid=document.getElementById('m-eid').value.trim();
+  const dept=document.getElementById('m-dept').value.trim();
+  const tgt=parseInt(document.getElementById('m-tgt').value);
+  if(!name||!eid||!dept||isNaN(tgt)||tgt<0){showToast('⚠ 모든 항목을 입력해 주세요');return;}
+  if(!/^\d{4}$/.test(eid)){showToast('⚠ 사번은 숫자 4자리여야 합니다');return;}
+  if(DB.members.find(m=>m.eid===eid)){showToast('⚠ 이미 사용 중인 사번입니다');return;}
+  DB.members.push({uid:DB.nextUid++,name,eid,dept,target:tgt});
+  showToast(`✅ ${name}님 추가 완료 — 그룹 자동 배정됨`);
+  ['m-name','m-eid','m-dept','m-tgt'].forEach(id=>document.getElementById(id).value='');
+  populateEmpSelect();renderMembers();
+}
+
+function delMember(uid){
+  const m=DB.members.find(m=>m.uid===uid);
+  openModal('직원 삭제',`${m?.name}님을 삭제하면 관련 실적 데이터도 함께 삭제됩니다. 계속하시겠습니까?`,()=>{
+    DB.members=DB.members.filter(m=>m.uid!==uid);
+    DB.records=DB.records.filter(r=>r.uid!==uid);
+    showToast('삭제되었습니다');populateEmpSelect();renderMembers();
+  });
+}
+
+/* ── RECORDS ── */
+function renderRecords(){
+  const gf=document.getElementById('rf-grp').value;
+  const mf=parseInt(document.getElementById('rf-mem').value)||0;
+  const gmap=buildGroupMap();
+
+  // repopulate member filter
+  const ms=document.getElementById('rf-mem');
+  const mc=ms.value;
+  ms.innerHTML='<option value="">전체 직원</option>';
+  DB.members.forEach(m=>{ ms.innerHTML+=`<option value="${m.uid}">${m.name}</option>`; });
+  ms.value=mc;
+
+  let recs=[...DB.records].sort((a,b)=>b.rid-a.rid);
+  if(gf) recs=recs.filter(r=>gmap[r.uid]===gf);
+  if(mf) recs=recs.filter(r=>r.uid===mf);
+
+  document.getElementById('r-tbody').innerHTML=recs.length?recs.map(r=>{
+    const m=DB.members.find(m=>m.uid===r.uid);
+    if(!m) return '';
+    const g=gmap[r.uid];
+    return `<tr>
+      <td>${m.name}</td>
+      <td><span class="gbadge ${groupBadgeCls(g)}">${groupLabel(g)}</span></td>
+      <td>${m.dept}</td>
+      <td class="mono">${r.week}</td>
+      <td class="mono">${fmt(r.amount)}</td>
+      <td style="color:var(--text3)">${r.memo||'—'}</td>
+      <td><button class="btn-del" onclick="delRecord(${r.rid})">삭제</button></td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="7" class="empty">데이터가 없습니다</td></tr>';
+}
+
+function delRecord(rid){
+  openModal('실적 삭제','이 실적 항목을 삭제하시겠습니까?',()=>{
+    DB.records=DB.records.filter(r=>r.rid!==rid);
+    showToast('삭제되었습니다');renderRecords();
+  });
+}
+
+/* ── AWARDS ── */
+function renderAwards(){
+  const bg=rankByGroup();
+  document.getElementById('aw-winners').innerHTML=['green','blue','yellow'].map(g=>{
+    const top=bg[g][0];
+    if(!top) return '';
+    return `<div class="aw-winner">
+      <div class="aw-icon">${g==='green'?'🟢':g==='blue'?'🔵':'🟡'}</div>
+      <div class="aw-info">
+        <div class="aw-title">${groupLabel(g)} 현재 1위: <span style="color:${groupColor(g)}">${top.name}</span></div>
+        <div class="aw-sub">${top.dept} · 달성률 ${Math.round(top.rate)}% · ${fmt(top.total)} / 목표 ${fmt(top.target)}</div>
+      </div>
+      <span class="gbadge ${groupBadgeCls(g)}">1위</span>
+    </div>`;
+  }).join('');
+
+  updateAwMember();
+  document.getElementById('aw-hist').innerHTML=DB.awards.length?DB.awards.map(a=>{
+    const m=DB.members.find(m=>m.uid===a.uid);
+    const g=a.group;
+    return `<div class="ahrow">
+      <span>🏆</span>
+      <span class="gbadge ${groupBadgeCls(g)}">${groupLabel(g)}</span>
+      <span style="font-weight:600">${m?.name||'—'}</span>
+      <span style="font-size:11px;background:rgba(245,158,11,.12);color:var(--gold);border:1px solid rgba(245,158,11,.25);padding:2px 8px;border-radius:4px">${a.prize}</span>
+      <span style="color:var(--text3);font-size:12px">${a.month}</span>
+      <span style="color:var(--text3);font-size:11px;margin-left:auto">${a.note||''}</span>
+    </div>`;
+  }).join(''):'<div class="empty">포상 이력이 없습니다</div>';
+}
+
+function updateAwMember(){
+  const g=document.getElementById('aw-grp').value;
+  const bg=rankByGroup();
+  const sel=document.getElementById('aw-mem');
+  sel.innerHTML=bg[g].map(m=>`<option value="${m.uid}">${m.name} (달성률 ${Math.round(m.rate)}%)</option>`).join('');
+}
+
+function addAward(){
+  const group=document.getElementById('aw-grp').value;
+  const uid=parseInt(document.getElementById('aw-mem').value);
+  const prize=document.getElementById('aw-prize').value.trim();
+  if(!prize||!uid){showToast('⚠ 수상자와 포상 내용을 입력해 주세요');return;}
+  const m=DB.members.find(m=>m.uid===uid);
+  DB.awards.unshift({month:MSTR,group,uid,prize,note:`${groupLabel(group)} ${MO_KO[MON]} 1위`});
+  showToast(`🎉 ${m?.name}님 포상이 등록되었습니다!`);renderAwards();
+}
+
+/* ══════════════════════════════════════
+   UI UTILS
+══════════════════════════════════════ */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),2400);
+}
+function openModal(title,msg,cb){
+  document.getElementById('modal-t').textContent=title;
+  document.getElementById('modal-m').textContent=msg;
+  document.getElementById('modal-ok').onclick=()=>{closeModal();cb&&cb();};
+  document.getElementById('modal').classList.add('on');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('on'); }
+</script>
+</body>
+</html>
